@@ -1,0 +1,120 @@
+@baseUrl = http://localhost:3000
+
+### GET /announcements — all announcements (default newest first, page 1)
+GET {{baseUrl}}/announcements
+
+###
+
+### GET /announcements — search by title
+GET {{baseUrl}}/announcements?search=ноутбук
+
+###
+
+### GET /announcements — oldest first, page 2
+GET {{baseUrl}}/announcements?sort=oldest&page=2
+
+###
+
+### GET /announcements — search + sort + page
+GET {{baseUrl}}/announcements?search=продам&sort=newest&page=1
+
+###
+
+### GET /announcements/:id — get by ID
+GET {{baseUrl}}/announcements/1
+
+###
+
+### GET /announcements/:id — not found
+GET {{baseUrl}}/announcements/9999
+
+###
+
+### POST /announcements — create announcement
+POST {{baseUrl}}/announcements
+Content-Type: application/json
+
+{
+  "title": "Продам ноутбук ASUS",
+  "description": "Відмінний стан, 16GB RAM, SSD 512GB",
+  "price": 18000,
+  "category": "sale",
+  "contactInfo": "0991234567"
+}
+
+###
+
+### POST /announcements — validation error (title too short)
+POST {{baseUrl}}/announcements
+Content-Type: application/json
+
+{
+  "title": "Hi",
+  "description": "Відмінний стан",
+  "price": 18000,
+  "category": "sale",
+  "contactInfo": "0991234567"
+}
+
+###
+
+### POST /announcements — validation error (invalid category)
+POST {{baseUrl}}/announcements
+Content-Type: application/json
+
+{
+  "title": "Продам велосипед",
+  "description": "Гарний стан, мало використовувався",
+  "price": 5000,
+  "category": "bikes",
+  "contactInfo": "0991234567"
+}
+
+###
+
+### PATCH /announcements/:id — update price and title
+PATCH {{baseUrl}}/announcements/1
+Content-Type: application/json
+
+{
+  "price": 16000,
+  "title": "Продам ноутбук ASUS (торг)"
+}
+
+###
+
+### PATCH /announcements/:id — update only category
+PATCH {{baseUrl}}/announcements/1
+Content-Type: application/json
+
+{
+  "category": "other"
+}
+
+###
+
+### PATCH /announcements/:id — validation error (empty body)
+PATCH {{baseUrl}}/announcements/1
+Content-Type: application/json
+
+{}
+
+###
+
+### PATCH /announcements/:id — not found (404)
+PATCH {{baseUrl}}/announcements/9999
+Content-Type: application/json
+
+{
+  "price": 1000
+}
+
+###
+
+### DELETE /announcements/:id — delete announcement (204 No Content)
+DELETE {{baseUrl}}/announcements/1
+
+###
+
+### DELETE /announcements/:id — not found (404)
+DELETE {{baseUrl}}/announcements/9999
