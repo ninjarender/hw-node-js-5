@@ -10,6 +10,23 @@ datasource db {
   provider = "sqlite"
 }
 
+model User {
+  id            Int            @id @default(autoincrement())
+  username      String         @unique
+  password      String
+  name          String
+  createdAt     DateTime       @default(now())
+  announcements Announcement[]
+  refreshTokens RefreshToken[]
+}
+
+model RefreshToken {
+  id     Int    @id @default(autoincrement())
+  token  String @unique
+  userId Int
+  user   User   @relation(fields: [userId], references: [id])
+}
+
 model Announcement {
   id          Int      @id @default(autoincrement())
   title       String
@@ -19,4 +36,6 @@ model Announcement {
   contactInfo String
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
+  userId      Int
+  user        User     @relation(fields: [userId], references: [id])
 }

@@ -1,3 +1,4 @@
+import createHttpError from 'http-errors'
 import prisma from '../../prisma/client.js'
 import { Prisma } from '../../generated/prisma/client.js'
 
@@ -69,25 +70,47 @@ export async function getAnnouncementById(req, res) {
 
 export async function createAnnouncement(req, res) {
   const announcement = await prisma.announcement.create({
-    data: req.body,
+    data: { ...req.body, userId: req.user.id },
   })
 
   res.status(201).json(announcement)
 }
 
-export async function updateAnnouncement(req, res) {
-  const announcement = await prisma.announcement.update({
+export async function updateAnnouncement(req, res, next) {
+  const announcement = await prisma.announcement.findUnique({
     where: { id: Number(req.params.id) },
+  })
+
+  if (!announcement) {
+    return next(createHttpError(404, 'Announcement not found'))
+  }
+
+  if (announcement.userId !== req.user.id) {
+    return next(createHttpError(403, 'Access denied'))
+  }
+
+  const updated = await prisma.announcement.update({
+    where: { id: announcement.id },
     data: req.body,
   })
 
-  res.json(announcement)
+  res.json(updated)
 }
 
-export async function deleteAnnouncement(req, res) {
-  await prisma.announcement.delete({
+export async function deleteAnnouncement(req, res, next) {
+  const announcement = await prisma.announcement.findUnique({
     where: { id: Number(req.params.id) },
   })
+
+  if (!announcement) {
+    return next(createHttpError(404, 'Announcement not found'))
+  }
+
+  if (announcement.userId !== req.user.id) {
+    return next(createHttpError(403, 'Access denied'))
+  }
+
+  await prisma.announcement.delete({ where: { id: announcement.id } })
 
   res.status(204).end()
 }
