@@ -1,9 +1,18 @@
 import { Router } from 'express'
+import rateLimit from 'express-rate-limit'
 import { register, login, refresh, logout, getMe } from '../controllers/auth.controller.js'
 import { registerValidator, loginValidator } from '../validators/auth.validator.js'
 import { authenticate } from '../middleware/auth.middleware.js'
 
 const router = Router()
+
+const authLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 10,
+  message: { error: 'Too many requests, please try again later' },
+  standardHeaders: true,
+  legacyHeaders: false,
+})
 
 /**
  * @swagger
@@ -42,7 +51,7 @@ const router = Router()
  *       409:
  *         description: Username already exists
  */
-router.post('/register', registerValidator, register)
+router.post('/register', authLimiter, registerValidator, register)
 
 /**
  * @swagger
@@ -68,7 +77,7 @@ router.post('/register', registerValidator, register)
  *       401:
  *         description: Invalid credentials
  */
-router.post('/login', loginValidator, login)
+router.post('/login', authLimiter, loginValidator, login)
 
 /**
  * @swagger
@@ -82,7 +91,7 @@ router.post('/login', loginValidator, login)
  *       401:
  *         description: Invalid or expired refresh token
  */
-router.post('/refresh', refresh)
+router.post('/refresh', authLimiter, refresh)
 
 /**
  * @swagger

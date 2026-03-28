@@ -1,6 +1,7 @@
 import createHttpError from 'http-errors'
 import prisma from '../../prisma/client.js'
 import { Prisma } from '../../generated/prisma/client.js'
+import logger from '../logger.js'
 
 const PER_PAGE = 10
 
@@ -69,9 +70,16 @@ export async function getAnnouncementById(req, res) {
 }
 
 export async function createAnnouncement(req, res) {
-  const announcement = await prisma.announcement.create({
-    data: { ...req.body, userId: req.user.id },
-  })
+  const data = { ...req.body, userId: req.user.id }
+
+  if (req.imageUrl) {
+    data.imageUrl = req.imageUrl
+    logger.info({ userId: req.user.id, imageUrl: req.imageUrl }, 'Photo uploaded for announcement')
+  }
+
+  const announcement = await prisma.announcement.create({ data })
+
+  logger.info({ announcementId: announcement.id, userId: req.user.id }, 'Announcement created')
 
   res.status(201).json(announcement)
 }
@@ -89,9 +97,16 @@ export async function updateAnnouncement(req, res, next) {
     return next(createHttpError(403, 'Access denied'))
   }
 
+  const updateData = { ...req.body }
+
+  if (req.imageUrl) {
+    updateData.imageUrl = req.imageUrl
+    logger.info({ announcementId: announcement.id, imageUrl: req.imageUrl }, 'Photo uploaded for announcement update')
+  }
+
   const updated = await prisma.announcement.update({
     where: { id: announcement.id },
-    data: req.body,
+    data: updateData,
   })
 
   res.json(updated)

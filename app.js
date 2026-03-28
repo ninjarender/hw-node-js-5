@@ -1,12 +1,32 @@
+import 'dotenv/config'
 import express from 'express'
+import helmet from 'helmet'
+import cors from 'cors'
 import cookieParser from 'cookie-parser'
+import pinoHttp from 'pino-http'
 import swaggerUi from 'swagger-ui-express'
 import swaggerJsdoc from 'swagger-jsdoc'
 import { errors as celebrateErrors } from 'celebrate'
 import announcementsRouter from './src/routes/announcements.routes.js'
 import authRouter from './src/routes/auth.routes.js'
+import logger from './src/logger.js'
 
 const app = express()
+
+app.use(helmet())
+
+const allowedOrigins = process.env.ALLOWED_ORIGINS
+  ? process.env.ALLOWED_ORIGINS.split(',')
+  : []
+
+app.use(
+  cors({
+    origin: allowedOrigins,
+    credentials: true,
+  })
+)
+
+app.use(pinoHttp({ logger }))
 
 // Swagger configuration
 const swaggerOptions = {
@@ -89,6 +109,6 @@ app.use((err, req, res, next) => {
 const PORT = process.env.PORT || 3000
 
 app.listen(PORT, () => {
-  console.log(`Server is running on port ${PORT}`)
-  console.log(`API docs: http://localhost:${PORT}/api-docs`)
+  logger.info(`Server is running on port ${PORT}`)
+  logger.info(`API docs: http://localhost:${PORT}/api-docs`)
 })

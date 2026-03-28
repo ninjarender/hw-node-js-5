@@ -14,6 +14,7 @@ import {
   deleteValidator,
 } from '../validators/announcements.validators.js'
 import { authenticate } from '../middleware/auth.middleware.js'
+import { upload, uploadToCloudinary } from '../middleware/upload.middleware.js'
 
 const router = Router()
 
@@ -159,7 +160,7 @@ router.get('/:id', getByIdValidator, getAnnouncementById)
  *       400:
  *         description: Validation error
  */
-router.post('/', authenticate, createAnnouncementValidator, createAnnouncement)
+router.post('/', authenticate, upload.single('image'), uploadToCloudinary, createAnnouncementValidator, createAnnouncement)
 
 /**
  * @swagger
@@ -209,7 +210,7 @@ router.post('/', authenticate, createAnnouncementValidator, createAnnouncement)
  *       404:
  *         description: Announcement not found
  */
-router.patch('/:id', authenticate, updateAnnouncementValidator, updateAnnouncement)
+router.patch('/:id', authenticate, upload.single('image'), uploadToCloudinary, updateAnnouncementValidator, updateAnnouncement)
 
 /**
  * @swagger
